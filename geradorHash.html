@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Senha Hash</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+        <h1 class="text-2xl font-bold text-center text-gray-800 mb-6">Gerador de Senha Hash</h1>
+        
+        <form id="meuFormulario" onsubmit="gerarHashBcrypt(event)">
+            <div class="mb-4">
+                <label for="senha" class="block text-gray-700 text-sm font-semibold mb-2">Digite a Senha:</label>
+                <input type="text" name="senha" id="senha" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ex: maranata" required>
+            </div>
+            <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                Gerar Hash
+            </button>
+        </form>
+
+        <div id="blocoResultado" class="hidden mt-6 bg-gray-50 p-4 rounded-lg border">
+            <h2 class="text-lg font-semibold text-gray-700 mb-2">Resultado:</h2>
+            <p class="text-sm text-gray-600 mb-2">Copie este valor e cole na coluna `SenhaHash` no Notion:</p>
+            <textarea id="hashResultado" readonly class="w-full p-2 border rounded bg-gray-200 text-gray-800 break-all" rows="4" onclick="this.select();"></textarea>
+        </div>
+
+        <p class="text-xs text-center text-gray-500 mt-6">Esta ferramenta é segura. A senha não é armazenada em nenhum lugar.</p>
+    </div>
+
+    <script>
+        function gerarHashBcrypt(event) {
+            event.preventDefault();
+
+            const senhaInformada = document.getElementById('senha').value;
+            const bcryptLib = window.dcodeIO && window.dcodeIO.bcrypt ? window.dcodeIO.bcrypt : window.bcrypt;
+
+            if (!senhaInformada) return;
+
+            if (!bcryptLib) {
+                alert('Biblioteca bcrypt não carregou corretamente.');
+                return;
+            }
+
+            const salt = bcryptLib.genSaltSync(10);
+            const hashBruto = bcryptLib.hashSync(senhaInformada, salt);
+            const hashCompativelPHP = hashBruto.replace(/^\$2a\$/, '$2y$');
+
+            document.getElementById('hashResultado').value = hashCompativelPHP;
+            document.getElementById('blocoResultado').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
